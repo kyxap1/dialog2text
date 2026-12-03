@@ -36,3 +36,15 @@ def test_system_prompt_is_metaprompt_then_extra_then_corrections_in_order(tmp_pa
     b.extra_prompt = ["keep it short"]
     b.corrections = ["fix A", "fix B"]
     assert build_system_prompt(mp, b) == "BASE\n\nkeep it short\n\nfix A\n\nfix B"
+
+
+def test_crosstopic_rules_only_sent_for_two_or_more_transcripts(tmp_path):
+    mp = tmp_path / "default.md"
+    mp.write_text("BASE")
+    (tmp_path / "crosstopic.md").write_text("CROSS")
+    b = Batch()
+    b.add_media("a.mp4").transcript_path = "1/1.txt"
+    b.add_media("b.mp4")
+    assert build_system_prompt(mp, b) == "BASE"
+    b.media[1].transcript_path = "2/2.txt"
+    assert build_system_prompt(mp, b) == "BASE\n\nCROSS"
