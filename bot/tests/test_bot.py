@@ -437,6 +437,7 @@ async def test_local_provider_hands_stage2_to_the_worker(cfg, monkeypatch):
     assert job["text"] == "=== [1] 1_1_x.mp4 ===\n[SPEAKER_00]: hi"
     assert "BASE PROMPT" in job["system"]
     assert ev.responses == ["SUMMARY"]  # the reasoning block is stripped
+    assert (cfg.output_dir / "1" / "1.summary.md").read_text() == "SUMMARY"
     assert not list(cfg.jobs_dir.iterdir())
 
 

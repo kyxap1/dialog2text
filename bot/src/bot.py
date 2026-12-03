@@ -534,7 +534,14 @@ class BotApp:
             return
         self.downloading = False
         batch.has_output = True
-        await self._send_document(event, _doc_name(batch, "summary"), summary)
+        name = _doc_name(batch, "summary")
+        # Kept on the output bind mount, next to the first transcript, so the
+        # host can read it; a re-run overwrites it with the latest summary.
+        first = next((m.transcript_path for m in batch.media if m.transcript_path), None)
+        dest = self.cfg.output_dir / (Path(first).parent if first else Path()) / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(summary)
+        await self._send_document(event, name, summary)
         # The file is the artefact; the text is what gets read in the chat, so
         # send all of it — Telegram caps a message, hence the split.
         for part in tgmd.chunks(tgmd.to_html(summary)):
